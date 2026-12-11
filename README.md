@@ -2,7 +2,7 @@
 
 **Universal AI Agent Orchestrator, Memory Bridge & Multi-Workspace Substrate**
 
-[![Release](https://img.shields.io/badge/release-v3.0.0-blue.svg)](https://github.com/AshraArc/ach-ai/releases)
+[![Release](https://img.shields.io/badge/release-v1.0.0-blue.svg)](https://github.com/AshraArc/ach-ai/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 [![MCP Protocol](https://img.shields.io/badge/protocol-MCP%202024--11--05-orange.svg)](#mcp-protocol-tools-reference)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](#quick-start)
@@ -85,7 +85,7 @@ When running `ach-ai mcp`, the following tools are exposed over JSON-RPC 2.0 to 
 ```text
 ach-ai/
 ├── ach_ai/
-│   ├── __init__.py         # Package entry & metadata (v3.0.0)
+│   ├── __init__.py         # Package entry & metadata (v1.0.0)
 │   ├── cli.py              # Subcommand parser & dispatcher
 │   ├── mcp_bridge.py       # Universal Model Context Protocol (MCP) Server
 │   ├── orchestrator.py     # Sub-agent spawner & multi-workspace coordinator

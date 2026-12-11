@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ach-ai"
-version = "3.0.0"
+version = "1.0.0"
 description = "Universal AI Agent Orchestrator, Memory Bridge & Workspace Substrate for Claude Code, Antigravity, Cursor, Aider, Codex, and Gemini CLI."
 readme = "README.md"
 requires-python = ">=3.8"

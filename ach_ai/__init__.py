@@ -1,6 +1,6 @@
 """Ach! AI Package — Universal AI Agent Orchestrator & Memory Bridge."""
 
-__version__ = "3.0.0"
+__version__ = "1.0.0"
 __author__ = "AshraArc"
 
 from .mcp_bridge import run_mcp_server

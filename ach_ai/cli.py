@@ -27,7 +27,7 @@ def main_cli(args=None):
         orch = AgentOrchestrator()
         orch.spawn_subagent(agent_name, task)
     elif cmd in ("version", "-v", "--version"):
-        print("Ach! AI v3.0.0 — Universal AI Agent Orchestrator & Memory Substrate")
+        print("Ach! AI v1.0.0 — Universal AI Agent Orchestrator & Memory Substrate")
     else:
         print("""NAME
   ach-ai — Universal AI Agent Orchestrator and Memory Bridge

@@ -88,7 +88,7 @@ def run_mcp_server():
                     "result": {
                         "protocolVersion": "2024-11-05",
                         "capabilities": {"tools": {}},
-                        "serverInfo": {"name": "ach-ai-mcp", "version": "3.0.0"}
+                        "serverInfo": {"name": "ach-ai-mcp", "version": "1.0.0"}
                     }
                 }
                 _send_json(res)
