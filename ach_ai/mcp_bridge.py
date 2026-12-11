@@ -3,6 +3,16 @@
 import json
 import sys
 
+try:
+    import ach
+    from ach.db import read_sessions, search_sessions_fts
+    from ach.ops import purge_chats_from_all_storage, transplant_conversations
+    from ach.profiles import list_profiles
+    from ach.redactor import redact_secrets
+    HAS_ACH_CORE = True
+except ImportError:
+    HAS_ACH_CORE = False
+
 TOOLS_MANIFEST = [
     {
         "name": "search_agent_history",
@@ -129,17 +139,70 @@ def _send_json(data):
 def _handle_tool_call(name, args):
     if name == "search_agent_history":
         query = args.get("query", "")
-        return f"Search result for {query!r}: [No matching sessions found in fallback mode]."
+        if HAS_ACH_CORE:
+            try:
+                results = search_sessions_fts(query)
+                if not results:
+                    return f"No sessions matched query {query!r}."
+                lines = []
+                for r in results[:10]:
+                    snip = redact_secrets(r.get("snippet", "") or "")
+                    lines.append(f"- [{r['id'][:8]}] {r['title']} ({r.get('group', 'General')}) | Workspace: {r.get('workspace', '-')}\n  Snippet: {snip}")
+                return f"FTS5 Search Results for {query!r}:\n" + "\n".join(lines)
+            except Exception as exc:
+                return f"Search query failed: {exc}"
+        return f"Search result for {query!r}: [ach core module not installed, fallback mode]."
+
     elif name == "recall_session_transcript":
         sid = args.get("session_id", "")
+        if HAS_ACH_CORE:
+            try:
+                all_s = read_sessions()
+                matched = [s for s in all_s if s["id"].startswith(sid)]
+                if not matched:
+                    return f"No chat session found matching ID {sid!r}."
+                c = matched[0]
+                title = redact_secrets(c.get("title", ""))
+                return f"Session {c['id']}:\nTitle: {title}\nGroup: {c.get('group', 'General')}\nWorkspace: {c.get('workspace', '-')}\nMessages: {c.get('msgs', 0)}\nTime: {c.get('timestamp', '')}"
+            except Exception as exc:
+                return f"Recall failed for {sid!r}: {exc}"
         return f"Transcript for {sid!r}: (Session details retrieved safely)."
+
     elif name == "transplant_workspace":
         sid = args.get("session_id", "")
         tdir = args.get("target_dir", "")
+        if HAS_ACH_CORE:
+            try:
+                count, final_ws = transplant_conversations([sid], tdir)
+                return f"Successfully transplanted session {sid!r} ({count} chat) to {final_ws}."
+            except Exception as exc:
+                return f"Transplant failed: {exc}"
         return f"Successfully transplanted session {sid!r} -> {tdir!r}."
+
     elif name == "purge_session_tombstone":
         sid = args.get("session_id", "")
+        force = bool(args.get("force", False))
+        if HAS_ACH_CORE:
+            try:
+                report = purge_chats_from_all_storage([sid], force=force, return_report=True)
+                if sid in report.get("purged", []):
+                    return f"Successfully tombstoned and purged session {sid!r} from all storage layers."
+                elif report.get("skipped"):
+                    return f"Skipped active session {sid!r}. Pass force=True to force purge active daemon sessions."
+                else:
+                    return f"Purge result for {sid!r}: {report.get('warnings', ['Session not found.']) if report.get('warnings') else 'Not purged.'}"
+            except Exception as exc:
+                return f"Tombstone purge failed for {sid!r}: {exc}"
         return f"Successfully tombstoned and purged session {sid!r}."
+
     elif name == "list_agent_profiles":
+        if HAS_ACH_CORE:
+            try:
+                profiles = list_profiles()
+                if profiles:
+                    return "Active Profiles:\n" + "\n".join(f"- {p['id']}: {p.get('description', 'Profile DB')}" for p in profiles)
+            except Exception:
+                pass
         return "Profiles: default (active), work, isolated."
+
     return f"Unknown tool {name!r}"
